@@ -57,4 +57,13 @@ let d = (run-hook post-tool-use {tool_name: Edit, tool_input: {file_path: /x/a.r
 assert str contains $d.additionalContext "carries 1 comment line."
 assert equal (run-hook post-tool-use {tool_name: Write, tool_input: {file_path: /x/a.unknown, content: "# a"}}) null
 
+let alpha = {tool_name: Edit, tool_input: {file_path: ($contexts | path join alpha.md), old_string: a, new_string: b}}
+assert equal (run-hook post-tool-use $alpha) null
+"" | fill --width 9000 --character x | save --force ($contexts | path join alpha.md)
+let d = (run-hook post-tool-use $alpha)
+assert equal $d.hookEventName PostToolUse
+assert str contains $d.additionalContext "Context file alpha.md is 9 KB, over the 8 KB cap."
+"" | fill --width 9000 --character x | save ($home | path join big.md)
+assert equal (run-hook post-tool-use ($alpha | update tool_input.file_path ($home | path join big.md))) null
+
 rm -rf $home

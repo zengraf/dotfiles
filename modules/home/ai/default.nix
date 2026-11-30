@@ -52,7 +52,10 @@ in
 
   home.file = {
     ".claude/CLAUDE.md".source = ../../../ai/CLAUDE.md;
-    ".claude/skills/deep-review".source = ../../../ai/skills/deep-review;
+    ".claude/skills/review-brief".source = ../../../ai/skills/review-brief;
+    ".claude/skills/finish-pr".source = ../../../ai/skills/finish-pr;
+    ".claude/skills/address-review".source = ../../../ai/skills/address-review;
+    ".claude/skills/restack".source = ../../../ai/skills/restack;
     ".claude/skills/implement".source = ../../../ai/skills/implement;
     ".claude/skills/ctx".source = ../../../ai/skills/ctx;
     ".claude/skills/ipbox".source = ../../../ai/skills/ipbox;
@@ -77,6 +80,8 @@ in
         "Read(~/.local/share/claude-contexts/**)"
         "Edit(~/.local/share/claude-contexts/**)"
         "Edit(~/.local/share/claude-contexts/.gates/**)"
+        "Read(~/.local/share/claude-briefs/**)"
+        "Edit(~/.local/share/claude-briefs/**)"
       ];
       # `autoCompactEnabled` lives in ~/.claude.json, which Claude Code rewrites at
       # runtime, so the env var is the declarative switch.

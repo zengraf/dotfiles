@@ -5,11 +5,11 @@ description: "Load, create, or switch the active task context — a dense, persi
 
 # /ctx — task contexts
 
-A **task context** is a single dense file holding the durable working memory of a task: goal, current state, decisions, gotchas, corrections, file map, next steps. It lets a fresh session resume in a few hundred tokens instead of replaying a huge transcript, and it is rewritten in place so a later agent never inherits stale or superseded notes.
+A **task context** is one dense file that holds the durable working memory of a task. It holds the goal, current state, decisions, gotchas, corrections, file map, and next steps. A fresh session resumes from it in a few hundred tokens and does not replay a large transcript. You rewrite it in place, so a later agent never inherits stale or superseded notes.
 
-Contexts are **freeform** — one can span multiple tickets or repos. They live globally at `~/.local/share/claude-contexts/<slug>.md`. Reading and writing there is pre-authorized (no permission prompts).
+Contexts are **freeform**: one can span multiple tickets or repos. They live globally at `~/.local/share/claude-contexts/<slug>.md`. Reading and writing there is pre-authorized (no permission prompts).
 
-A `SessionStart` hook lists recent contexts and, on the first turn of each chat, opens an `AskUserQuestion` picker to choose one; this skill is the schema reference and gives explicit control. The picker takes at most four options, so it shows the three most-recent contexts plus *None* and names any overflow (older recent contexts and all stale ones) in a line just above it. To load an older or brand-new context, type its slug into the built-in *Other* field.
+A `SessionStart` hook lists recent contexts. On the first turn of each chat, it opens an `AskUserQuestion` picker to choose one. This skill is the schema reference and gives explicit control. The picker takes at most four options, so it shows the three most-recent contexts plus *None*. A line just above it names the overflow: older recent contexts and all stale ones. To load an older or brand-new context, type its slug into the built-in *Other* field.
 
 ## Usage
 
@@ -24,11 +24,11 @@ A `SessionStart` hook lists recent contexts and, on the first turn of each chat,
 
 ## Loading
 
-`Read ~/.local/share/claude-contexts/<slug>.md` and treat it as ground truth for prior work — do not re-derive what it already records. If something in it contradicts what you now observe, the file is stale: fix it in place (see Maintenance).
+`Read ~/.local/share/claude-contexts/<slug>.md` and treat it as ground truth for prior work. Do not re-derive what it already records. If a line contradicts what you now observe, the file is stale. Fix it in place (see Maintenance).
 
 ## Schema
 
-Exactly these keys, in this order, each appearing **once**. Omit a key if empty. **Never invent new sections** — if something doesn't fit a key it belongs in the closest one, or it isn't durable enough to keep.
+Use exactly these keys, in this order, each **once**. Omit an empty key. **Never invent new sections.** If an item does not fit a key, put it in the closest one. If it fits none, it is not durable enough to keep.
 
 ```
 # <slug> · <last-updated date> · scope: <freeform — area / tickets / repos>
@@ -42,15 +42,15 @@ N: next — ordered, FUTURE-only steps.                                         
 Q: open questions / unknowns.                                                      [volatile]
 ```
 
-**`!` vs `✗`** — the two anti-poisoning keys, kept distinct:
-- `!` = something *true and non-obvious* that will trip you (a footgun + its fix): "Tailwind `svg{display:block}` drops inline icons → wrap in an inline-flex span."
-- `✗` = something *false or abandoned* you'd otherwise assume or retry: "branch X is NOT the design ref — it's a legacy snapshot."
+**`!` vs `✗`** are the two anti-poisoning keys. Keep them distinct:
+- `!` = a *true and non-obvious* fact that trips you (a footgun + its fix): "Tailwind `svg{display:block}` drops inline icons → wrap in an inline-flex span."
+- `✗` = a *false or abandoned* idea that an agent assumes or retries without the note: "branch X is NOT the design ref — it's a legacy snapshot."
 
 Example:
 
 ```
-# auth-refactor · 2026-06-08 · scope: marker-api · MAR2-1476/1490
-G: session auth → JWT, /login API unchanged. 1476=core, 1490=refresh.
+# auth-refactor · 2026-06-08 · scope: api repo · ABC-476/490
+G: session auth → JWT, /login API unchanged. 476=core, 490=refresh.
 S: access+refresh issuing done; rotation in review; revoke-list next.
 D: RS256 not HS256 (multi-service verify); 15m access + 7d refresh.
 !: verify() must resolve Element via ownerDocument realm — bare `instanceof` fails cross-iframe.
@@ -62,13 +62,19 @@ Q: rotate refresh every use or sliding window?
 
 ## Maintenance (the point of the whole thing)
 
-The file is a **continuously compressed snapshot, not a worklog.** After each meaningful step, edit it so it reads as if the current state had always been the plan:
+The file is a **continuously compressed snapshot, not a worklog.** After each meaningful step, edit it. It must read as if the current state was always the plan.
 
-- **Rewrite the volatile keys** (`S`, `N`, `Q`) freely. `S` must always name the *current* focus — never leave last session's focus sitting there. `N` is **future-only**: the moment a step is done, delete it and fold its durable outcome into `D`/`!`/`F`. A dated list of finished work is the exact failure mode this format exists to prevent.
-- **Grow the durable keys** (`D`, `!`, `✗`, `F`) sparingly, and **correct or delete in place** the instant something is superseded — never leave both the old and new value (a colour that changed blue→orange: the file says orange, full stop). A known-false line is poison.
-- **Keep the destination, not the journey.** "tried blue, then green, settled on yellow because X" → "yellow (X)". Dead branches aren't knowledge.
-- **Don't record** what the repo already says (test names, line-by-line diffs, anything re-derivable from code), transient status ("check passes"), or narration/praise.
-- **Stay small** — aim < ~1 KB. A bloating key is the signal to compress it, not to spill into a new section.
+- **Rewrite the volatile keys** (`S`, `N`, `Q`) freely.
+  - `S` always names the *current* focus. Never leave the focus of the last session there.
+  - `N` is **future-only**. When a step is done, delete it and fold its durable outcome into `D`/`!`/`F`.
+  - A dated list of finished work is the exact failure that this format prevents.
+- **Grow the durable keys** (`D`, `!`, `✗`, `F`) sparingly.
+  - **Correct or delete in place** the instant a line becomes superseded. Never leave both the old and the new value.
+  - Example: a colour changed blue→orange. The file says orange, full stop.
+  - A known-false line is poison.
+- **Keep the destination, not the journey.** "tried blue, then green, settled on yellow because X" → "yellow (X)". Dead branches are not knowledge.
+- **Do not record** what the repo already says: test names, line-by-line diffs, anything you can derive from the code. Do not record transient status ("check passes"), narration, or praise.
+- **Stay small.** Aim < ~4 KB. A PostToolUse hook tells you to compress the file when it passes 8 KB. A bloating key is the signal to compress it. Do not spill into a new section.
 
 ## Density rules
 
@@ -77,4 +83,4 @@ Write for the model, not for prose. Maximize meaning per token:
 - Telegraphic: drop articles and filler. "mw swapped" not "I have swapped the middleware".
 - Symbols: `→` leads-to/becomes, `=` is/maps, `;` separates, `&` and, `✗` not/wrong, `✓` done.
 - Abbreviate once unambiguous (`mw`=middleware, `cov`=coverage, `req`/`resp`, `repo`).
-- **Do not** gzip, base64, or binary-encode the file. High-entropy bytes tokenize *worse* than terse text (≈1 token/byte vs ~4 chars/token), so it costs more, not less. Dense natural shorthand is the actual win.
+- **Do not** gzip, base64, or binary-encode the file. High-entropy bytes tokenize *worse* than terse text (≈1 token/byte vs ~4 chars/token). The file then costs more tokens, not fewer. Dense natural shorthand is the actual win.

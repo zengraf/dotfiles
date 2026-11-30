@@ -1,4 +1,4 @@
-use contexts.nu [banner gate]
+use contexts.nu [banner gate size-cap]
 use commit-guard.nu
 use comments.nu [comment-review]
 
@@ -35,7 +35,10 @@ def "main pre-tool-use" [] {
 def "main post-tool-use" [] {
   try {
     let input = (read-input)
-    if $input != null { emit (comment-review $input) }
+    if $input != null {
+      let capped = (size-cap $input)
+      emit (if $capped != null { $capped } else { comment-review $input })
+    }
   }
   exit 0
 }

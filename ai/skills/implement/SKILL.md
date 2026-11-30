@@ -1,41 +1,41 @@
 ---
 name: implement
-description: "Fetch a Linear ticket, create a branch, assess scope, and produce an implementation plan"
+description: "Fetch a ticket from the project's issue tracker, create a branch, assess scope, and produce an implementation plan"
 disable-model-invocation: true
 ---
 
 # /implement
 
-Read a Linear ticket, set up the branch, and produce a thorough implementation plan.
+Read a ticket, set up the branch, and produce a thorough implementation plan.
 
 Assumes the user has already created a worktree in Zed and started a new thread in it.
 
 ## Usage
 
 ```
-/implement <ticket-number>
+/implement <ticket>
 ```
 
-`<ticket-number>` is a Linear identifier, e.g. `MAR2-1476`.
+`<ticket>` is an identifier or a URL from the project's issue tracker, e.g. `ABC-123`, `#123`, or an issue link.
 
 ## Workflow
 
-### Step 1 — Fetch Linear context
+### Step 1 — Fetch the ticket
 
-Load the `linear-server` MCP tool schemas via ToolSearch first.
+Find the tracker from the form of the identifier and from the tools this session has: a tracker MCP server (load its schemas via ToolSearch first), or `gh issue view` for a GitHub issue. If no tool can reach the ticket, ask the user to paste it.
 
-1. `mcp__linear-server__get_issue` with the identifier — returns description, status, assignee, labels, attachments, `gitBranchName`, and `parentId`
-2. `mcp__linear-server__list_comments` with `issueId` — returns ticket discussion and inline comments
-3. If `parentId` is present, fetch the parent issue with `mcp__linear-server__get_issue` for broader context
+1. Fetch the ticket: description, status, labels, attachments, and the branch name the tracker suggests, if it gives one.
+2. Fetch the ticket's comments.
+3. If the ticket has a parent, fetch the parent for broader context.
 
 ### Step 2 — Create the branch
 
 ```bash
 git fetch origin main
-git checkout -b <gitBranchName> --no-track origin/main
+git checkout -b <branch-name> --no-track origin/main
 ```
 
-Use the `gitBranchName` returned by Linear in Step 1. The explicit `origin/main` base ensures the branch starts from the latest remote main, not from the worktree's detached HEAD. `--no-track` keeps the branch from adopting `origin/main` as its upstream — it starts with no tracking branch, so the first push sets its own remote.
+Use the branch name the tracker suggested in Step 1. If it gave none, follow the naming of the user's recent branches (`git branch -r --sort=-committerdate`). Use the repository's default branch if it is not `main`. The explicit `origin/main` base ensures the branch starts from the latest remote main, not from the worktree's detached HEAD. `--no-track` keeps the branch from adopting `origin/main` as its upstream — it starts with no tracking branch, so the first push sets its own remote.
 
 ### Step 3 — Assess scope
 
@@ -45,19 +45,22 @@ Based on the ticket description, comments, and parent context:
 - If the scope is clearly too large (multiple independent concerns, touches many unrelated subsystems), suggest a split into multiple PRs with a brief outline of each
 - Default to a single PR — the user prefers this unless there's a strong reason to split
 - If suggesting a split, wait for the user to confirm before proceeding
+- List the work the ticket needs but does not describe (a missing state, a second call site, a migration). Each gap becomes a grilling question in Step 4: add it to this ticket, or file a new one.
 
 ### Step 4 — Plan via grilling
 
 1. Explore the codebase first — read CLAUDE.md, understand existing patterns, find related code, and confirm the scope assessment from Step 3. Facts are yours to find; only decisions go to the user.
-2. Invoke the `grilling` skill over the implementation approach: map the design decisions as a tree and work the frontier in rounds. Per the global Grilling rule, prose carries each round's argument and `AskUserQuestion` carries the decisions.
-3. When the frontier is empty, output the consolidated implementation plan as a chat message. Cover:
+2. Run the reuse scout. List every component, hook, utility, type, and abstraction the ticket seems to need. Dispatch one `Explore` sub-agent ("very thorough") to find, for each item, the nearest existing code: its `path:line`, what it does, and the gap between it and what the ticket needs. Search by behavior and by shape, not only by name — a sibling often has a different name.
+3. Invoke the `grilling` skill over the implementation approach: map the design decisions as a tree and work the frontier in rounds. Per the global Grilling rule, prose carries each round's argument and `AskUserQuestion` carries the decisions. Every item for which the scout found a sibling is a decision for the user: extend the sibling, extract a shared base, or write new code. Never settle it yourself.
+4. When the frontier is empty, output the consolidated implementation plan as a chat message. Cover:
+   - Reuse: for each new component or abstraction, the nearest sibling (`path:line`) and the decision the user made about it. "No sibling found" is a valid entry; a missing entry is not.
    - Which files to create/modify
    - The approach for each change, with enough detail that implementation is mechanical
    - Edge cases and gotchas from CLAUDE.md that apply
    - Migration or schema changes if needed
    - What does NOT need to change (to keep scope tight)
    - If a PR split is warranted (see Step 3), outline each PR
-4. Wait for the user's explicit go-ahead on the plan.
+5. Wait for the user's explicit go-ahead on the plan.
 
 ### Important
 
