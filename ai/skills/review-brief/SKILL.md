@@ -1,19 +1,19 @@
 ---
 name: review-brief
-description: "Write a review brief for the local diff or a PR: missed reuse, abstraction misfit, scope gaps, and convention breaks, each with a path:line to open"
+description: "Review the local diff or a PR for missed reuse, abstraction misfit, scope gaps, and convention breaks. Asks the user at most 5 decisions in a question dialog and fixes the mechanical findings after one approval."
 disable-model-invocation: true
 ---
 
 # /review-brief
 
-Tell the user which hunks of a diff need their eyes, and why. The brief replaces a full read of the diff. It does not hunt for local bugs; CodeRabbit does that.
+Replace a full read of a diff with at most five decisions. The user does not read a report. The user answers questions and opens only the lines that a question names.
 
 ## Usage
 
 ```
 /review-brief                 # the current branch, uncommitted work included
 /review-brief <pr-number>     # a pull request, yours or a colleague's
-/review-brief miss <text>     # log a flaw the last brief did not report
+/review-brief miss <text>     # log a flaw the last run did not report
 ```
 
 ## Workflow
@@ -25,67 +25,79 @@ Collect these yourself. Do not analyze the diff in this session.
 - **Diff.**
   - No argument: find the base with `gh pr view --json baseRefName` and fall back to `main`. Run `git fetch origin <base>`, then `git diff $(git merge-base HEAD origin/<base>)`. That form includes staged and unstaged work. Never change what is staged.
   - PR number: `gh pr view <n> --json title,body,baseRefName,headRefName,author` and `gh pr diff <n>`. If the working tree is clean, run `gh pr checkout <n>` so the writer can read the surrounding code. If the tree is dirty, stop and tell the user.
-- **Ticket.** Look in the branch name, PR title, and PR body for a ticket identifier or link (`ABC-123`, `#123`, an issue URL). Fetch the ticket, its comments, and its parent with the tool this session has for that tracker: a tracker MCP server (load its schemas via ToolSearch first), or `gh issue view`. If you find no ticket or cannot reach it, say "no ticket" in the brief and use the PR body as the statement of scope.
-- **Plan.** If this session holds an approved `/implement` plan, copy it verbatim. If not, use the PR body. If neither exists, say "no plan" in the brief.
+- **Ticket.** Look in the branch name, PR title, and PR body for a ticket identifier or link (`ABC-123`, `#123`, an issue URL). Fetch the ticket, its comments, and its parent with the tool this session has for that tracker: a tracker MCP server (load its schemas via ToolSearch first), or `gh issue view`. With no ticket, the PR body is the statement of scope.
+- **Plan.** If this session holds an approved `/implement` plan, copy it verbatim. If not, use the PR body.
 
 ### Step 2 — Dispatch a blind writer
 
 Spawn one fresh `general-purpose` sub-agent, never a fork. A writer that inherits this session inherits the author's reasons and confirms them.
 
-Give it only: the repository path, the base ref, the command that produces the diff, the ticket text, the plan text, and the brief format from Step 3. Do not give it your opinion of the change, the history of the session, or any reason the code looks the way it does.
+Give it only: the repository path, the base ref, the command that produces the diff, the ticket text, the plan text, and the rules below. Do not give it your opinion of the change, the history of the session, or any reason the code looks the way it does.
 
-Tell the writer to do this, read-only:
+The writer works read-only and looks for four things:
 
-1. Read the project's CLAUDE.md, then every changed file around each hunk.
-2. **Reuse.** For each component, hook, utility, type, or abstraction the diff adds, search the codebase for the nearest existing sibling. Search by behavior and by shape, not only by name. Report the sibling even when the new code is justified.
-3. **Abstraction.** For each abstraction the diff adds or changes, look at its call sites. Flag the signs of a misfit: a flag or prop that only one caller sets, a caller that works around the abstraction, a special case inside it, a name that describes one use. Compare with the plan and report each place where the code does something the plan did not say.
-4. **Scope.** Compare the diff with the ticket. Report each requirement the diff does not cover, each change the ticket did not ask for, and any work the ticket needs but does not describe.
-5. **Convention.** Report code that breaks a pattern the surrounding files follow. Skip what a linter or CodeRabbit reports.
-6. Sort the remaining changed files into "safe to skim", with one reason for each group.
+1. **Reuse.** For each component, hook, utility, type, or abstraction the diff adds, the nearest existing sibling. Search by behavior and by shape, not only by name.
+2. **Abstraction.** For each abstraction the diff adds or changes, the signs of a misfit at its call sites: a flag or prop that only one caller sets, a caller that works around it, a special case inside it, a name that describes one use.
+3. **Scope.** Each ticket requirement the diff does not meet, each change the ticket did not ask for, each place where the code differs from the plan, and work the ticket needs but does not describe.
+4. **Convention.** Code that breaks a pattern the surrounding files follow. Skip what a linter or a review bot reports.
 
-A finding with no `path:line` and no named mechanism is not a finding. The writer must leave it out.
+The writer puts each finding in one of two bins and reports nothing else:
 
-### Step 3 — Write the brief file
+- **decide**: the user must choose. The right answer depends on intent, design, or scope.
+- **fix**: one correct change exists, it is small, and it does not change behavior. Examples: one shared helper for a repeated expression, a type that ties two lists together.
 
-Write the writer's result to `~/.local/share/claude-briefs/<repo>-<branch-or-pr>.md`, and overwrite an older brief for the same target. Use repository-relative `path:line` so the user can paste it into Zed's file finder.
+The writer leaves out a finding when its own text says that no action is needed, when the simpler form in the code is fine, or when it is only a note. Fifteen findings is a failed run. A finding with no `path:line` and no named mechanism is not a finding.
 
-```markdown
-# Brief: <branch or PR #n> — <ticket id> <ticket title>
-base: <base ref> · <N> files, <M> hunks · read <K> hunks
+For each finding the writer returns:
 
-## Read these
-1. **[reuse]** `src/a/NewThing.tsx:14` — nearest sibling `src/b/OldThing.tsx:9`. <What overlaps, what differs, one sentence.> → extend | share a base | fine as is
-2. **[abstraction]** `src/a/useThing.ts:40` — <the sign of a misfit, one sentence>.
-3. **[plan]** `src/a/thing.ts:88` — plan said <X>, code does <Y>.
-4. **[scope]** `src/a/thing.ts:120` — <requirement not covered | change not asked for>.
-5. **[convention]** `src/a/thing.ts:7` — <the pattern, and one file that follows it>.
+- `bin`: decide or fix
+- `tag`: reuse, abstraction, scope, or convention
+- `headline`: at most 15 words, the problem in plain terms, no file names
+- `open`: one repository-relative `path:line`, the best single place to look
+- `options`: for decide, two or three actions, the recommended one first. For fix, the one change.
+- `cost`: what happens if this merges as it is, in at most 10 words
+- `evidence`: the full argument with every `path:line`, as long as it needs
 
-## Ticket gaps
-- <Work the ticket needs but does not describe. A candidate for a new ticket.>
+### Step 3 — Save the evidence
 
-## Safe to skim
-- `src/a/*.test.ts` — tests for the code above.
-- `src/generated/**` — generated.
-```
+Write all findings to `~/.local/share/claude-briefs/<repo>-<branch-or-pr>.md`, and overwrite an older file for the same target. One heading for each finding: the headline, then `open`, then the evidence. This file is the appendix. Do not tell the user to read it.
 
-Order "Read these" by how costly the finding is to fix after merge. Leave out a section that has no entries, and say "No findings" under "Read these" when that is the truth. Do not pad.
+### Step 4 — Ask
 
-### Step 4 — Report
+Rank the decide findings by `cost`, highest first. Keep the first five.
 
-Reply with the full absolute path of the brief, the count for each tag, and the first three entries. Do not paste the whole brief.
+Print one table and no other prose: number, headline, `open`. The user opens those lines in the editor.
+
+Then call `AskUserQuestion`, one question for each decision:
+
+- The question is the headline plus the `open` location and the `cost`.
+- The options come from the writer, with the recommended one first. Always include "Keep as is".
+- The tool takes four questions in one call. Use a second call for the fifth.
+
+Then ask one more question for the fix bin: apply all N fixes? List each fix in one line of at most 12 words in the question. Options: "Apply all", "Apply none". The user names exceptions in the free-text field.
+
+If more than five decide findings exist, print one line after the dialog: the count of the others and the absolute path of the evidence file. Do not print their text.
+
+No findings: say "No decisions" in one line and stop.
+
+### Step 5 — Act
+
+- **Own branch (no argument).** Make the changes the user chose, and the approved fixes. Leave all work unstaged. For "new ticket" answers, print the ticket text. Do not create the ticket.
+- **A PR number.** Change no code. For each decision where the user chose an action, print one review comment: the `path:line`, then one or two terse sentences in the user's voice. Do not post.
 
 ## `miss` — the miss log
 
-When the user finds a flaw that the brief did not report, they run `/review-brief miss <text>`. Append one line to `~/.local/share/claude-briefs/misses.md`:
+The user reads only the lines that the questions name. When a later review, a bug, or a colleague shows a flaw that the run did not report, the user runs `/review-brief miss <text>`. Append one line to `~/.local/share/claude-briefs/misses.md`:
 
 ```
-<YYYY-MM-DD> · <repo> · <branch or PR> · <reuse|abstraction|plan|scope|convention|bug|other> · <the flaw, one sentence> · <why the writer missed it, if the brief or diff shows it>
+<YYYY-MM-DD> · <repo> · <branch or PR> · <reuse|abstraction|scope|convention|bug|other> · <the flaw, one sentence> · <in the evidence file but not asked | not found at all>
 ```
 
-Do not rewrite older lines. The log decides whether the brief can replace the full read.
+Do not rewrite older lines. Check the evidence file before you write the last field: a finding that was found but ranked below the fifth is a ranking fault, not a search fault.
 
 ## Important
 
-- Read-only. Do NOT change code, run tests, or run builds.
-- Do NOT post anything to GitHub or to the issue tracker.
+- Do NOT print the evidence, the findings list, or a summary of the diff in the chat. The table and the questions are the whole output.
+- Do NOT change code before the user answers in Step 4.
+- Do NOT commit, push, change what is staged, or post anything to GitHub or to the issue tracker.
 - For a colleague's PR, read the existing PR and ticket comments first, and leave out a finding that someone already raised or that a comment explains.
