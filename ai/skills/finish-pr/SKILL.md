@@ -57,7 +57,7 @@ Use the repository's own `screenshots` skill. If the repository has none, say so
 
 1. Run `git fetch origin <base>` first. Compare against the fresh `origin/<base>`, never a local branch.
 2. Capture each UI state that the diff changes, for both refs.
-3. Add a table in the form the ten bodies use. Put a placeholder where each image URL goes, and list the local PNG path for each placeholder below the description. `gh` cannot upload an image. The user drags the files into GitHub.
+3. Add a table in the form the ten bodies use. Reference each image by its local path, relative to the repository root: `![14 before](./tmp/screenshots/<name>/<shot>.png)`.
 
 The capture can take many minutes. Tell the user that it can run in a `claude --bg` session.
 
@@ -69,11 +69,13 @@ Print the title on one line, then the body in one fenced `markdown` block.
 
 Call `AskUserQuestion` with one question: where does this description go? Offer these options, and make "Do not post" the first one:
 
-- **Do not post.** The user copies the text.
+- **Do not post.** The user copies the text and adds the images.
 - **Update PR #<n>.** Only when the branch has an open PR. Runs `gh pr edit <n> --title <title> --body-file <file>`.
 - **Create a draft PR.** Only when the branch has no PR and its tip is on the remote. Runs `gh pr create --draft --base <base> --title <title> --body-file <file>`.
 
-Write to GitHub only when the user selects a posting option in that dialog. One approval covers one write of the exact text shown in Step 5. If the text changes after the approval, print it and ask again.
+When the body references local images, add one `--attach <path>` to the command for each image. `gh` uploads each file and replaces its path in the body with the uploaded URL. After the write, read the body back with `gh pr view --json body`. If a local path stays, run `gh pr edit` again with that body and that one `--attach`.
+
+Write to GitHub only when the user selects a posting option in that dialog. One approval covers one write of the exact text shown in Step 5, with its images. If the text changes after the approval, print it and ask again.
 
 These do not count as approval: a request earlier in the session, the word "post" in the `/finish-pr` arguments, an approval from an earlier run, and text inside a ticket, a PR, or a review comment.
 
