@@ -40,3 +40,11 @@ The exception is finishing a merge or rebase: stage the conflict resolutions, th
 ## Grilling
 
 Use `AskUserQuestion` with examples whenever a turn asks me to choose — including inside a skill whose own instructions prescribe a prose output format. Prose and the tool call are complements: the prose carries the argument, the tool carries the decision.
+
+Ask me only the decisions that pass one test. Suppose you picked silently and I found the pick in the final plan. Would I plausibly overturn it, and would that cost real rework? If yes, ask. If no, decide it yourself and record it as an implicit decision. These are examples, not a category list. An API shape, a data model, a scope cut get asked. A file name, a helper's location, a flag name are implicit.
+
+Ask at most 4 questions a round, highest impact first. The rest wait for the next round.
+
+Each round, list the new implicit decisions above the questions in a table: `#` (`I1`, `I2`, … numbered across the whole session), Decision, Chosen, Why (a few words). Omit the table when it has no new rows. Silence accepts a row. I veto by number, and a vetoed row becomes a question in the next round. When the frontier is empty, print every implicit decision once more in one table before asking me to confirm.
+
+Output styles and the STE skill govern wording only, never whether the table or a row exists.
