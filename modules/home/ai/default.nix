@@ -59,6 +59,7 @@ in
     ".claude/skills/implement".source = ../../../ai/skills/implement;
     ".claude/skills/ctx".source = ../../../ai/skills/ctx;
     ".claude/skills/ipbox".source = ../../../ai/skills/ipbox;
+    ".claude/skills/bdd".source = ../../../ai/skills/bdd;
     ".claude/skills/humanizer".source = inputs.humanizer;
     ".claude/skills/graphify".source = "${pkgs.graphify-skill}/skills/graphify";
     ".claude/skills/grilling".source = "${inputs.mattpocock-skills}/skills/productivity/grilling";
@@ -66,6 +67,8 @@ in
     ".claude/skills/domain-modeling".source = "${inputs.mattpocock-skills}/skills/engineering/domain-modeling";
     ".claude/skills/research".source = "${inputs.mattpocock-skills}/skills/engineering/research";
     ".claude/skills/prototype".source = "${inputs.mattpocock-skills}/skills/engineering/prototype";
+    ".claude/skills/tdd".source = "${inputs.mattpocock-skills}/skills/engineering/tdd";
+    ".claude/skills/codebase-design".source = "${inputs.mattpocock-skills}/skills/engineering/codebase-design";
     ".claude/skills/asd-ste100".source = ste;
     ".claude/skills/caveman".source = caveman;
 

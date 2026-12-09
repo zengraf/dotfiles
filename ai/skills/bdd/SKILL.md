@@ -1,0 +1,106 @@
+---
+name: bdd
+description: "Behavior-driven development with executable specs, a domain DSL, and one adapter for each application interface. Use when the user wants specs first, acceptance tests, scenarios, a test DSL, or adapters for UI, API, or core, and when /implement plans a ticket that changes behavior."
+---
+
+# BDD
+
+A spec states what the system does in the words of the problem domain. A person who knows the domain and no code can read it. The same spec runs against each interface of the application through an adapter.
+
+This skill is the reference for the outer loop: one failing spec at a time. The `tdd` skill is the reference for the inner loop below a failing spec.
+
+See [examples.md](examples.md) for one scenario in every layer. See [bootstrap.md](bootstrap.md) when the project has no harness.
+
+## The four layers
+
+| Layer | Contains | Never contains |
+|---|---|---|
+| Spec | Calls to the DSL, in domain words | Selector, URL, HTTP verb, table name, wait, loop, branch |
+| DSL | Actors, verbs, defaults, name aliases | Knowledge of a specific interface |
+| Adapter | All knowledge of one interface: pages, routes, function calls, stubs, the test clock | Domain decisions, assertions about more than one verb |
+| System | The application, started as production starts it | Test-only entry points |
+
+A layer calls only the layer directly below it.
+
+## Spec rules
+
+- State what the system does. Do not state how. Write `member.borrows("Dune")`. Do not write a click or a request.
+- Reader test: the least technical person who knows the domain can read the spec aloud and agree with it.
+- Replacement test: replace the whole system with a person at a desk. The spec must still make sense.
+- One scenario for each acceptance criterion. A scenario proves one behavior.
+- Three to six DSL lines. A longer scenario hides a missing DSL verb or holds two behaviors.
+- The title is a sentence about the system: "marks the loan overdue when the loan period ends".
+- Blank lines split setup, action, and check. Do not write `given`, `when`, `then` namespaces or comments.
+- Each spec creates the data it needs. No spec depends on data from a different spec or from a seed file.
+- Do not write a spec for behavior that nobody asked for.
+- No helper function in a spec file. A helper is a DSL verb in the wrong layer.
+
+## DSL rules
+
+- One object for each actor or domain area: `member`, `librarian`, `time`. Each verb has one home.
+- A verb is a domain action in the third person: `borrows`, `returnsBook`.
+- A check starts with `sees` or `has`: `seesLoanOverdue`, `hasFine`. A check fails the spec with a message in domain words.
+- Each verb takes a typed options object. Every field is optional and has a sensible default. A spec names only the detail that matters to its scenario.
+- The DSL makes each named entity unique. The spec says `"Dave"`. The DSL creates `"Dave-8f3a"` and maps the alias. Specs then run in parallel and run again on a used system.
+- No sleep in any layer. `wait(500)` hides a race, and the race returns on a slow machine. A verb returns when the adapter sees the concluding event, or the adapter polls with a timeout.
+- Invent the verb that the scenario needs when you write the scenario. Do not design verbs for future scenarios.
+- Look for an existing verb before you add one. Two verbs for one action split the vocabulary.
+
+## Adapter rules
+
+- The DSL defines one interface for each actor. Each channel implements that interface.
+- An adapter method mirrors a DSL verb, with every parameter already resolved: defaults filled, aliases mapped.
+- An adapter uses only the public interface of its channel. It does not read the database to check a result.
+- One back-channel exists. It sets the test clock and controls the stubs of external systems. Nothing else uses it.
+- Stub every system that the team does not control. The stub belongs to the adapter layer, and the DSL controls it through a verb such as `payments.declines("Dave")`.
+- Time is an external system. `time.passes("15 days")` moves the test clock. Time moves forward only.
+
+## Channels
+
+A channel is one interface of the application: `core`, `api`, `ui`, or a different interface that the project names.
+
+- A spec runs on the lowest channel that can express it. That channel is the default and needs no tag.
+- A spec adds channels with a tag when a higher interface carries its own risk: `spec(title, { channels: ["core", "ui"] }, body)`. The body does not change.
+- A spec never names a channel in its body.
+- A verb that a tagged channel cannot do yet is a missing adapter method. Add the method. Do not branch in the spec.
+
+The project `CLAUDE.md` gives the DSL path, the channel list, and the default channel. If it gives none, look for a harness. If no harness exists, read [bootstrap.md](bootstrap.md) and stop the ticket work.
+
+## Plan stage
+
+Do these steps before any code.
+
+1. Decide if the work changes behavior. A feature gets scenarios. A bug fix gets one scenario that fails because of the bug. A refactor, a config change, or a copy change gets no spec. State the reason in the plan.
+2. Draft each scenario as text: a title and three to six plain sentences. No code.
+3. Dispatch the DSL scout (brief below) with the draft scenarios.
+4. From the report, list each new verb, each new actor, and each adapter method that a channel lacks.
+5. List the unit test seams. A seam belongs in the list only when a scenario cannot cover the logic at low cost: dense rules, many edge cases. The spec is the default proof.
+6. Show the scenarios, the DSL additions, the adapter changes, and the seams to the user. Wait for approval.
+
+### DSL scout
+
+Dispatch one `Explore` sub-agent, "very thorough", with this brief:
+
+> Read the DSL at `<path>` and its adapters. Draft scenarios follow. For each sentence of each scenario, report: the existing actor and verb that expresses it (`path:line`), or the nearest verb and the gap, or "none". For each verb you report, list the channels that implement it. Report each existing verb that does the same action as a different verb. Search by behavior, not only by name. Do not propose new verbs.
+
+## Build loop
+
+Work one scenario at a time. Do not write the next spec before the current one passes.
+
+1. Write the spec with the DSL that you want to exist.
+2. Add the DSL verbs and the adapter methods as stubs that fail.
+3. Run the spec. Make sure that it fails for the expected reason: the behavior is absent. A type error or a harness error is not a valid red.
+4. Write the adapter methods for the default channel.
+5. Write the production code. Use the `tdd` skill for each approved seam.
+6. Run the spec until it passes. Then run it on each tagged channel and add the adapter methods that it needs.
+7. Take the next scenario.
+
+Stop and ask the user when the build shows that an approved scenario is wrong or not possible. Do not change an approved scenario without approval.
+
+## Sources
+
+Loosely based on the four-layer model of Dave Farley. The `core` channel and the actor objects are local additions.
+
+- ATDD guide: https://continuous-delivery.co.uk/downloads/ATDD%20Guide%2026-03-21.pdf
+- Java example: https://github.com/davef77/acceptance-testing
+- Python example: https://github.com/davef77/Flight-Search-ATDD
