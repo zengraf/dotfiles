@@ -67,11 +67,23 @@ def "main fetch" [month: string, out: path, ...orgs: string] {
   $rows | select number repo class reason ticket thin | table --theme none | print
 }
 
-# Hash every file under <dir> except SHA256SUMS itself.
+# Write <dir>/mapping.txt: one line that ties the invoice to the R&D PRs of the month.
+def "main mapping" [dir: path, invoice_no: string] {
+  let prs = (open --raw ($dir | path join log.csv) | from csv --no-infer | where class == rd | each {|r|
+    $"($r.repo | path basename)#($r.number) \(($r.merged_at | str substring 0..<10), ($r.merge_sha | str substring 0..<12)\)"
+  })
+  $"Faktura ($invoice_no) obejmuje przeniesienie autorskich praw majątkowych do programów: ($prs | str join ', ')\n" | save -f ($dir | path join mapping.txt)
+  print $"($prs | length) R&D PRs mapped to ($invoice_no) in ($dir | path join mapping.txt)"
+}
+
+# Hash the work files under <dir> into SHA256SUMS.
 def "main sums" [dir: path] {
+  # The stamps and the register files arrive after the work manifest has its stamp.
+  # A re-run that hashes them gives a manifest that the stamp does not prove.
+  let later = [revenue.csv costs.csv register.csv ytd.csv kpir-tags.csv months.csv]
   let lines = (
     glob ($dir | path join '**/*') --no-dir
-    | where { ($in | path basename) != SHA256SUMS }
+    | where { let b = ($in | path basename); not ($b | str starts-with SHA256SUMS) and $b not-in $later }
     | sort
     | each {|f| $"(open --raw $f | hash sha256)  ($f | path relative-to $dir)" }
   )

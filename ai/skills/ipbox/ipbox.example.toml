@@ -12,3 +12,8 @@ contract_date = "2024-01-01"
 rights_clause = "§ 7 ust. 1"
 # Name of the qualified IP as the ewidencja identifies it.
 ip_name = "Oprogramowanie dla Railsware (autorskie prawo do programu komputerowego)"
+
+# Vendor name as the KPiR export prints it, mapped to a cost type. `ipbox-register
+# entries` proposes that type. Without an entry the type is `review`.
+[vendors]
+"ANTHROPIC, PBC" = "software"
