@@ -17,6 +17,16 @@ See [examples.md](examples.md) for one scenario in every layer. See [bootstrap.m
 
 A layer calls only the layer directly below it.
 
+## No back door
+
+A spec proves only what an actor can observe through a public interface of the system. Farley: "Interact with the System Under Test through public interfaces (no back-door access for tests)."
+
+- Each check names who observes the result and where.
+- The database, a storage layer, a log, and an internal object are not public interfaces. No adapter reads them for a check.
+- If nobody observes the result, it is not behavior for a spec. Write a unit test.
+- Rewrite the scenario until its last sentence starts with an actor. "The record has a keyboard press" has no actor. "The examiner sees the item marked Incorrect" has one.
+- A channel that cannot observe the result is not a reason for a back door. Run the spec on a channel that can.
+
 ## Spec rules
 
 - State what the system does. Do not state how. Write `member.borrows("Dune")`. Do not write a click or a request.
@@ -32,12 +42,13 @@ A layer calls only the layer directly below it.
 
 ## DSL rules
 
-- One object for each actor or domain area: `member`, `librarian`, `time`. Each verb has one home.
+- One object for each person: `member`, `librarian`. Each verb has one home.
+- A thing that is not a person is a domain object, and only two kinds exist: time (`time.passes("15 days")`) and the stub of an external system (`payments.declines("Dave")`). They control the world around the system. They never check a result.
 - A verb is a domain action in the third person: `borrows`, `returnsBook`.
 - A verb names the action, not the gesture. Write `examiner.marksItem("Incorrect")`. Do not write `examiner.pressesKey("2")`. The key, the click, and the selector belong to the adapter.
 - When the means is the behavior under test, give it as an option: `examiner.marksItem("Incorrect", { by: "keyboard" })`. The verb stays the same for each means.
 - Verb test: change the interface from a screen to a voice command. The verb must still make sense.
-- A check starts with `sees` or `has`: `seesLoanOverdue`, `hasFine`. A check fails the spec with a message in domain words.
+- A check starts with `sees` or `has`: `seesLoanOverdue`, `hasFine`. Use `sees` for what the actor observes in the system, and `has` for a thing that the actor holds outside it (an email, a file). A check fails the spec with a message in domain words.
 - Each verb takes a typed options object. Every field is optional and has a sensible default. A spec names only the detail that matters to its scenario.
 - The DSL makes each named entity unique. The spec says `"Dave"`. The DSL creates `"Dave-8f3a"` and maps the alias. Specs then run in parallel and run again on a used system.
 - No sleep in any layer. `wait(500)` hides a race, and the race returns on a slow machine. A verb returns when the adapter sees the concluding event, or the adapter polls with a timeout.
@@ -92,9 +103,10 @@ Do these steps before any code.
 1. Decide if the work changes behavior. A feature gets scenarios. A bug fix gets one scenario that fails because of the bug. A refactor, a config change, or a copy change gets no spec. State the reason in the plan.
 2. Draft each scenario as text: a title and three to six plain sentences. No code.
 3. Dispatch the DSL scout (brief below) with the draft scenarios.
-4. From the report, list each new verb, each new actor, and each adapter method that a channel lacks.
-5. List the unit test seams. A seam belongs in the list only when a scenario cannot cover the logic at low cost: dense rules, many edge cases. The spec is the default proof.
-6. Show the scenarios, the DSL additions, the adapter changes, and the seams to the user. Wait for approval.
+4. For each check sentence, name the actor who observes the result and the place. With no actor or no place, move the check to the unit test seams of step 6.
+5. From the report, list each new verb, each new actor, and each adapter method that a channel lacks.
+6. List the unit test seams. A seam belongs in the list when a scenario cannot cover the logic at low cost (dense rules, many edge cases), or when nobody observes the result. The spec is the default proof.
+7. Show the scenarios, the DSL additions, the adapter changes, and the seams to the user. Wait for approval.
 
 ### DSL scout
 
@@ -118,7 +130,7 @@ Stop and ask the user when the build shows that an approved scenario is wrong or
 
 ## Sources
 
-Loosely based on the four-layer model of Dave Farley. The `core` channel and the actor objects are local additions.
+Loosely based on the four-layer model of Dave Farley. The `core` channel and the actor objects are local additions: his samples group the DSL by domain area with one implicit user (`shopping.searchForBook`).
 
 - ATDD guide: https://continuous-delivery.co.uk/downloads/ATDD%20Guide%2026-03-21.pdf
 - Java example: https://github.com/davef77/acceptance-testing
