@@ -39,7 +39,7 @@ Ask these questions. Do not settle them alone.
    Change the names to fit the idiom of the project.
 
 2. `spec(title, options?, body)` wraps the test function of the runner. It reads `options.channels`, runs the body one time for each channel, and puts the channel name in the test title. It gives the body fresh actor objects that hold the adapters of that channel.
-3. Write the walking-skeleton spec first. Follow the build loop in `SKILL.md`.
+3. Write the walking-skeleton spec first. Follow the build loop in `generic.md`.
 4. Add the test clock only when a scenario needs time. Replace each direct read of the system clock on that path with an injected clock.
 5. Add a stub only when a scenario needs that external system.
 6. Add a section to the project `CLAUDE.md`: the DSL path, the channel list, the default channel, and the command that runs the specs.
