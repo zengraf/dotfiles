@@ -1,6 +1,6 @@
 ---
 name: review-brief
-description: "Review the local diff or a PR for missed reuse, abstraction misfit, scope gaps, and convention breaks. Asks the user at most 5 decisions in a question dialog and fixes the mechanical findings after one approval."
+description: "Review the local diff or a PR for missed reuse, abstraction misfit, scope gaps, convention breaks, and spec DSL faults. Asks the user at most 5 decisions in a question dialog and fixes the mechanical findings after one approval."
 disable-model-invocation: true
 ---
 
@@ -34,12 +34,13 @@ Spawn one fresh `general-purpose` sub-agent, never a fork. A writer that inherit
 
 Give it only: the repository path, the base ref, the command that produces the diff, the ticket text, the plan text, and the rules below. Do not give it your opinion of the change, the history of the session, or any reason the code looks the way it does.
 
-The writer works read-only and looks for four things:
+The writer works read-only and looks for five things:
 
 1. **Reuse.** For each component, hook, utility, type, or abstraction the diff adds, the nearest existing sibling. Search by behavior and by shape, not only by name.
 2. **Abstraction.** For each abstraction the diff adds or changes, the signs of a misfit at its call sites: a flag or prop that only one caller sets, a caller that works around it, a special case inside it, a name that describes one use.
 3. **Scope.** Each ticket requirement the diff does not meet, each change the ticket did not ask for, each place where the code differs from the plan, and work the ticket needs but does not describe.
 4. **Convention.** Code that breaks a pattern the surrounding files follow. Skip what a linter or a review bot reports.
+5. **Spec DSL.** When the diff adds a spec, a DSL verb, a check, or an adapter method, read each name aloud as the domain expert. Report a verb that names a gesture or a mechanism, a check that the actor has no word for, an adapter that reads an attribute, storage, or a prop for a check, and a scenario that a unit test proves better.
 
 The writer puts each finding in one of two bins and reports nothing else:
 
@@ -51,7 +52,7 @@ The writer leaves out a finding when its own text says that no action is needed,
 For each finding the writer returns:
 
 - `bin`: decide or fix
-- `tag`: reuse, abstraction, scope, or convention
+- `tag`: reuse, abstraction, scope, convention, or dsl
 - `headline`: at most 15 words, the problem in plain terms, no file names
 - `open`: one repository-relative `path:line`, the best single place to look
 - `options`: for decide, two or three actions, the recommended one first. For fix, the one change.
@@ -90,7 +91,7 @@ No findings: say "No decisions" in one line and stop.
 The user reads only the lines that the questions name. When a later review, a bug, or a colleague shows a flaw that the run did not report, the user runs `/review-brief miss <text>`. Append one line to `~/.local/share/claude-briefs/misses.md`:
 
 ```
-<YYYY-MM-DD> · <repo> · <branch or PR> · <reuse|abstraction|scope|convention|bug|other> · <the flaw, one sentence> · <in the evidence file but not asked | not found at all>
+<YYYY-MM-DD> · <repo> · <branch or PR> · <reuse|abstraction|scope|convention|dsl|bug|other> · <the flaw, one sentence> · <in the evidence file but not asked | not found at all>
 ```
 
 Do not rewrite older lines. Check the evidence file before you write the last field: a finding that was found but ranked below the fifth is a ranking fault, not a search fault.

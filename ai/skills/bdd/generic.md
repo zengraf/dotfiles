@@ -26,7 +26,9 @@ A spec proves only what an actor can observe through a public interface of the s
 - If nobody observes the result, it is not behavior for a spec. Write a unit test.
 - Rewrite the scenario until its last sentence starts with an actor. "The record has a keyboard press" has no actor. "The examiner sees the item marked Incorrect" has one.
 - Check the nearest place where the actor observes the result. A farther place is a different scenario.
-- An adapter finds a thing by its role and its name. When the interface draws a state with no text, the adapter can read the attribute that drives the drawing.
+- An adapter finds a thing by its role and its name. When the interface draws a state with no text, the adapter can read the attribute that drives the drawing. This applies only to a state that the actor names: a selected row, a full progress ring.
+- A check names a thing that the actor has a word for. Read the name of the check aloud as the actor. If the actor does not say it, it is not a check.
+- A hint about an automatic choice (a ring, a highlight, a badge of a default) is not behavior for a spec. Write the concrete case as the actor meets it: "opens the report with the last filter". The hint gets a unit test.
 - No check has an attribute as its subject. When the interface shows the fact as text, read the text.
 - An adapter adds no probe to the system: no event recorder, no injected script, no test-only attribute. It reads a state that the system already has.
 - A channel that cannot observe the result is not a reason for a back door. Run the spec on a channel that can.
