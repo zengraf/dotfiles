@@ -1,80 +1,61 @@
 {
-  "version": "2.1.330",
+  "version": "2.1.354",
   "manifestSignatureEnforcement": "flag",
-  "commit": "8c664bec500172ded713624f9ecac0eb7e714829",
-  "buildDate": "2026-11-20T17:57:16Z",
+  "rollbackIndex": 1,
+  "commit": "953b9dcc1f3e9f855ae1ace54305cac95e733823",
+  "buildDate": "2026-12-21T04:16:01Z",
   "platforms": {
     "darwin-arm64": {
       "binary": "claude.zst",
-      "checksum": "c909e975f01193126bf28da4fa66825db4e9d10fd52b217106fdb3b9c7f6d247",
-      "size": 124231556,
+      "checksum": "a1b0784bb7e33f44664f9d5017838ccd266b2d63264b9087eb4b24e790a58ec0",
+      "size": 120487646,
       "bundle": {
-        "checksum": "4262a1273231dc7d7ada7914750fa9b5c724548cff6b2ae4a8d49ce55ac2456f",
-        "size": 124237798
+        "checksum": "b8afcb8ba8716f0b7a743747088b3715735c8fbff08da877e0b441d30d606db7",
+        "size": 120487424
       }
     },
     "darwin-x64": {
       "binary": "claude.zst",
-      "checksum": "e41ce2e31839b08c232a4e42bc82a080f74ae0f203acf97cb5d144f959545ac6",
-      "size": 131891317,
+      "checksum": "286138e9a6566233e8cae934e310bc314535e6dcc281d18397daf6a55b609ee9",
+      "size": 125044509,
       "bundle": {
-        "checksum": "e206fbf8b125309a3b93d67ca06752dbd895c10114c37cedffb24ac7f1401161",
-        "size": 131871506
+        "checksum": "e9252094c5327342be74e1919fc117a1356b27fcfde7285e7babc87876f9048d",
+        "size": 125037605
       }
     },
     "linux-arm64": {
       "binary": "claude.zst",
-      "checksum": "fd32a5b1552693c801e6f6cb3dc77e39c2438a873d00600558bae8bdc06b20bd",
-      "size": 135093946
+      "checksum": "c7b5fbd26effa3ae3de5dfd302e590cba4e4fc334869b5010550899d2440512c",
+      "size": 129609680
     },
     "linux-x64": {
       "binary": "claude.zst",
-      "checksum": "d53a3f9aab93c87bba0813d1101677677b457100824f5c3604fea9915ac5237a",
-      "size": 136550760
+      "checksum": "0c55b4b22dc71e21a9083c3850a413c9659d820ef7fd56dd3faaacd463317b3b",
+      "size": 130706259
     },
     "linux-arm64-musl": {
       "binary": "claude.zst",
-      "checksum": "7961633ef3b736b213f74c7dd0112e69ea0d436b369dc580444d3443769e7899",
-      "size": 129266079
+      "checksum": "5b08dd6159e06a04c3ad7e0c88deac5ca90550e41412907537dc294d153fe27f",
+      "size": 125620632
     },
     "linux-x64-musl": {
       "binary": "claude.zst",
-      "checksum": "c18ec073125cb811157946d0503f65a19c84ae6d1356ffd48f634e3b06ab5709",
-      "size": 130767611
+      "checksum": "933553374d10b91c6095fc7fa001e1e0abd4f81d6e6ad31bd6703aca84d9ccbb",
+      "size": 126649561
     },
     "win32-x64": {
       "binary": "claude.exe.zst",
-      "checksum": "9424831ad51c1ea74b485e172bfb21524a0784a3bead13140d0ee4ed0d2ed123",
-      "size": 139039553
+      "checksum": "3c0bcad9fa80dc5c31343815bd265e524e1b0e1287d127e1da342611ee663047",
+      "size": 133244463
     },
     "win32-arm64": {
       "binary": "claude.exe.zst",
-      "checksum": "2b1a4f2fbd300d8fb8f4cdb7f7fe52189e742d07c2ae74605ad8c8a7cc5bbf86",
-      "size": 132913579
+      "checksum": "01b2e3996cbf6a8eff42b12b9ff101c4320ff335d49599953bf9ac25d0d659ca",
+      "size": 129355723
     }
   },
   "sdkCompat": {
     "testedWrapperVersions": [
-      "0.3.296",
-      "0.3.299",
-      "0.3.300",
-      "0.3.301",
-      "0.3.302",
-      "0.3.303",
-      "0.3.304",
-      "0.3.305",
-      "0.3.306",
-      "0.3.307",
-      "0.3.308",
-      "0.3.309",
-      "0.3.310",
-      "0.3.311",
-      "0.3.312",
-      "0.3.314",
-      "0.3.315",
-      "0.3.316",
-      "0.3.317",
-      "0.3.318",
       "0.3.319",
       "0.3.321",
       "0.3.322",
@@ -84,7 +65,27 @@
       "0.3.326",
       "0.3.327",
       "0.3.328",
-      "0.3.329"
+      "0.3.329",
+      "0.3.330",
+      "0.3.331",
+      "0.3.332",
+      "0.3.333",
+      "0.3.334",
+      "0.3.335",
+      "0.3.336",
+      "0.3.337",
+      "0.3.339",
+      "0.3.340",
+      "0.3.341",
+      "0.3.345",
+      "0.3.346",
+      "0.3.347",
+      "0.3.348",
+      "0.3.349",
+      "0.3.350",
+      "0.3.351",
+      "0.3.352",
+      "0.3.353"
     ],
     "harnessSchema": 1
   }
