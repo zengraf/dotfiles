@@ -14,83 +14,52 @@ let
   # installer bakes the agtermctl path into its copy. The bundled original
   # falls back to `agtermctl` on PATH, which only Homebrew provides.
   agtermStatus = "AGTERMCTL=/Applications/agterm.app/Contents/MacOS/agtermctl /Applications/agterm.app/Contents/Resources/agent-status/agterm-claude-status.sh";
+
+  commandHook = command: {
+    type = "command";
+    inherit command;
+  };
 in
 {
   SessionStart = [
     {
       matcher = "startup|resume|clear";
-      hooks = [
-        {
-          type = "command";
-          command = "${claudeHook} session-start";
-        }
-      ];
+      hooks = [ commandHook "${claudeHook} session-start" ];
     }
   ];
 
   UserPromptSubmit = [
     {
-      hooks = [
-        {
-          type = "command";
-          command = "${agtermStatus} active --blink";
-        }
-      ];
+      hooks = [ commandHook "${agtermStatus} active --blink" ];
     }
   ];
 
   PreToolUse = [
     {
       matcher = ".*";
-      hooks = [
-        {
-          type = "command";
-          command = "${claudeHook} pre-tool-use";
-        }
-      ];
+      hooks = [ commandHook "${claudeHook} pre-tool-use" ];
     }
     {
       matcher = "Bash";
-      hooks = [
-        {
-          type = "command";
-          command = "${pkgs.rtk}/bin/rtk hook claude";
-        }
-      ];
+      hooks = [ commandHook "${pkgs.rtk}/bin/rtk hook claude" ];
     }
   ];
 
   PostToolUse = [
     {
       matcher = "Edit|Write";
-      hooks = [
-        {
-          type = "command";
-          command = "${claudeHook} post-tool-use";
-        }
-      ];
+      hooks = [ commandHook "${claudeHook} post-tool-use" ];
     }
     {
-      hooks = [
-        {
-          type = "command";
-          command = "${agtermStatus} active --blink";
-        }
-      ];
+      hooks = [ commandHook "${agtermStatus} active --blink" ];
     }
   ];
 
   Stop = [
     {
       hooks = [
-        {
-          type = "command";
-          command = "${steGate}";
-        }
-        {
-          type = "command";
-          command = "${agtermStatus} completed --auto-reset";
-        }
+        commandHook "${steGate}"
+        commandHook "${agtermStatus} completed --auto-reset"
       ];
     }
   ];
@@ -98,12 +67,7 @@ in
   Notification = [
     {
       matcher = "permission_prompt";
-      hooks = [
-        {
-          type = "command";
-          command = "${agtermStatus} blocked";
-        }
-      ];
+      hooks = [ commandHook "${agtermStatus} blocked" ];
     }
   ];
 }
