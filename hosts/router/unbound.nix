@@ -21,6 +21,12 @@
         prefetch-key = true;
         outgoing-num-tcp = 10;
 
+        # After a WAN outage every forwarder is marked down, and unbound answers SERVFAIL
+        # until infra-host-ttl (15 min) expires. The probe interval equals infra-cache-max-rtt
+        # (default 2 min), so keep-probing alone still recovers slowly.
+        infra-keep-probing = true;
+        infra-cache-max-rtt = 4000;
+
         local-zone = [ "zengraf.arpa. static" ];
         local-data = [
           ''"router.zengraf.arpa. A 172.20.0.1"''
