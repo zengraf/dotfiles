@@ -41,7 +41,7 @@
   ];
 
   services.virby = {
-    cores = 12;
+    cores = 3;
     memory = 12228;
   };
 

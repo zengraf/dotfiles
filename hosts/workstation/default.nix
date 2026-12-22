@@ -32,7 +32,10 @@
     "/Applications/Agterm.app"
   ];
 
-  services.virby.memory = 8192;
+  services.virby = {
+    cores = 12;
+    memory = 16384;
+  };
 
   home-manager.users.${username} = ./home.nix;
 
