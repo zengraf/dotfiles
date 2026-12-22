@@ -41,7 +41,7 @@
   ];
 
   services.virby = {
-    cores = lib.mkForce 3;
+    cores = 12;
     memory = 12228;
   };
 

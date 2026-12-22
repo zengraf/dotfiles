@@ -6,6 +6,7 @@
   inputs,
   username,
   uid,
+  lib,
   ...
 }:
 {
@@ -85,7 +86,7 @@
     enable = true;
     onDemand.enable = true;
     rosetta = true;
-    cores = 8;
+    cores = lib.mkDefault 8;
   };
 
   launchd.daemons.limit-maxfiles.serviceConfig = {
