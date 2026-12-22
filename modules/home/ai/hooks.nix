@@ -24,42 +24,42 @@ in
   SessionStart = [
     {
       matcher = "startup|resume|clear";
-      hooks = [ commandHook "${claudeHook} session-start" ];
+      hooks = [ (commandHook "${claudeHook} session-start") ];
     }
   ];
 
   UserPromptSubmit = [
     {
-      hooks = [ commandHook "${agtermStatus} active --blink" ];
+      hooks = [ (commandHook "${agtermStatus} active --blink") ];
     }
   ];
 
   PreToolUse = [
     {
       matcher = ".*";
-      hooks = [ commandHook "${claudeHook} pre-tool-use" ];
+      hooks = [ (commandHook "${claudeHook} pre-tool-use") ];
     }
     {
       matcher = "Bash";
-      hooks = [ commandHook "${pkgs.rtk}/bin/rtk hook claude" ];
+      hooks = [ (commandHook "${pkgs.rtk}/bin/rtk hook claude") ];
     }
   ];
 
   PostToolUse = [
     {
       matcher = "Edit|Write";
-      hooks = [ commandHook "${claudeHook} post-tool-use" ];
+      hooks = [ (commandHook "${claudeHook} post-tool-use") ];
     }
     {
-      hooks = [ commandHook "${agtermStatus} active --blink" ];
+      hooks = [ (commandHook "${agtermStatus} active --blink") ];
     }
   ];
 
   Stop = [
     {
       hooks = [
-        commandHook "${steGate}"
-        commandHook "${agtermStatus} completed --auto-reset"
+        (commandHook "${steGate}")
+        (commandHook "${agtermStatus} completed --auto-reset")
       ];
     }
   ];
@@ -67,7 +67,7 @@ in
   Notification = [
     {
       matcher = "permission_prompt";
-      hooks = [ commandHook "${agtermStatus} blocked" ];
+      hooks = [ (commandHook "${agtermStatus} blocked") ];
     }
   ];
 }
